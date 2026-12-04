@@ -14,7 +14,7 @@
       <button
         type="button"
         class="btn"
-        [disabled]="remainingPlaces === 0"
+        [disabled]="remainingPlaces === 0 || booked"
         [ngClass]="{
           'btn-available': remainingPlaces > 0,
           'btn-full': remainingPlaces === 0,
@@ -22,7 +22,7 @@
         }"
         (click)="register()"
       >
-        S'inscrire
+        {{ booked ? 'Inscrit ✓' : "S'inscrire" }}
       </button>
       <button type="button" class="close-btn" (click)="close()">Fermer</button>
     </div>

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { BookingService } from '../../services/booking.service';
 
 @Component({
   selector: 'app-navbar',
@@ -7,10 +8,13 @@ import { Component } from '@angular/core';
   styleUrl: './navbar.css',
 })
 export class Navbar {
-  Links=[
-    {name:'Accueil ',link:'/'},
-    {name:'Profile',link:'/about'},
-    {name:'Conferences',link:'/contact'},
-  ]
-}
+  // Même instance que celle utilisée par ConferenceList (singleton root)
+  private readonly bookingService = inject(BookingService);
+  bookedCount = this.bookingService.bookedCount;
 
+  Links = [
+    { name: 'Accueil ', link: '/' },
+    { name: 'Profile', link: '/about' },
+    { name: 'Conferences', link: '/contact' },
+  ];
+}

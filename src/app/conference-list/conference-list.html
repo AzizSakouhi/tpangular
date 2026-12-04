@@ -7,14 +7,14 @@
     [(ngModel)]="searchText"
   />
 
-  @if (filteredConferences.length === 0) {
+  @if (filteredConferences().length === 0) {
     <p class="empty">Aucune conférence disponible.</p>
   } @else {
     <div class="grid">
-      @for (c of filteredConferences; track c.id) {
+      @for (c of filteredConferences(); track c.id) {
         <article
           class="conference-card"
-          [class.selected]="c === selectedConference"
+          [class.selected]="c.id === selectedId()"
           (click)="select(c)"
         >
           <h3>{{ c.title | uppercase }}</h3>
@@ -28,7 +28,7 @@
 
           <button
             class="btn"
-            [disabled]="remainingPlaces(c) === 0"
+            [disabled]="remainingPlaces(c) === 0 || isBooked(c.id)"
             (click)="register(c); $event.stopPropagation()"
             [ngClass]="{
               'btn-available': remainingPlaces(c) > 0,
@@ -36,7 +36,7 @@
               'btn-low': remainingPlaces(c) > 0 && remainingPlaces(c) <= 10
             }"
           >
-            S'inscrire
+            {{ isBooked(c.id) ? 'Inscrit ✓' : "S'inscrire" }}
           </button>
         </article>
       }
@@ -45,7 +45,8 @@
 
   <!-- Composant imbriqué : @Input pour la sélection, @Output pour fermer et s'inscrire -->
   <app-conference-details
-    [conference]="selectedConference"
+    [conference]="selectedConference()"
+    [booked]="selectedConference() ? isBooked(selectedConference()!.id) : false"
     (closed)="clearSelection()"
     (registered)="register($event)"
   ></app-conference-details>

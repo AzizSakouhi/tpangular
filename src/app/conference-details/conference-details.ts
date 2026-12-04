@@ -9,13 +9,12 @@ import { Conference } from '../Models/conference';
   styleUrl: './conference-details.css',
 })
 export class ConferenceDetails {
-  // Parent -> enfant : la conférence sélectionnée
+  // Parent -> enfant : la conférence sélectionnée et son état de réservation
   @Input() conference: Conference | null = null;
+  @Input() booked = false;
 
-  // Enfant -> parent : demande de fermeture du détail
+  // Enfant -> parent
   @Output() closed = new EventEmitter<void>();
-
-  // Enfant -> parent : demande d'inscription à la conférence affichée
   @Output() registered = new EventEmitter<Conference>();
 
   close() {
@@ -23,7 +22,7 @@ export class ConferenceDetails {
   }
 
   register() {
-    if (this.conference && this.remainingPlaces > 0) {
+    if (this.conference && !this.booked && this.remainingPlaces > 0) {
       this.registered.emit(this.conference);
     }
   }

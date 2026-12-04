@@ -1,5 +1,6 @@
 <nav class="navbar">
-@for (item of Links;track item.name){
-  <a href="{{ item.link }}">{{ item.name }}</a>
-}
+  @for (item of Links; track item.name) {
+    <a href="{{ item.link }}">{{ item.name }}</a>
+  }
+  <span class="badge">Mes réservations : {{ bookedCount() }}</span>
 </nav>

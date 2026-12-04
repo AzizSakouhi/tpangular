@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, NgClass, UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Conference } from '../Models/conference';
 import { ConferenceDetails } from '../conference-details/conference-details';
+import { ConferenceService } from '../services/conference.service';
+import { BookingService } from '../services/booking.service';
 
 @Component({
   selector: 'app-conference-list',
@@ -11,76 +13,45 @@ import { ConferenceDetails } from '../conference-details/conference-details';
   styleUrl: './conference-list.css',
 })
 export class ConferenceList {
-  searchText = '';
+  private readonly conferenceService = inject(ConferenceService);
+  private readonly bookingService = inject(BookingService);
 
-  // Conférence sélectionnée, transmise au composant enfant via @Input
-  selectedConference: Conference | null = null;
+  // État d'interface propre à ce composant
+  searchText = signal('');
+  selectedId = signal<number | null>(null);
 
-  conferences: Conference[] = [
-    {
-      id: 1,
-      title: 'Angular 21 en pratique',
-      description: 'Les nouveautés d’Angular 21 et le contrôle de flux natif.',
-      date: new Date('2027-01-15'),
-      place: 'Tunis',
-      maxParticipants: 100,
-      nbParticipants: 40,
-    },
-    {
-      id: 2,
-      title: 'Architecture micro-frontends',
-      description: 'Découper une grande application en modules indépendants.',
-      date: new Date('2027-02-10'),
-      place: 'Sfax',
-      maxParticipants: 50,
-      nbParticipants: 45,
-    },
-    {
-      id: 3,
-      title: 'DevOps et CI/CD',
-      description: 'Automatiser le build et le déploiement.',
-      date: new Date('2027-03-05'),
-      place: 'Sousse',
-      maxParticipants: 30,
-      nbParticipants: 30,
-    },
-    {
-      id: 4,
-      title: 'Conférence passée (ne doit pas apparaître)',
-      description: 'Test du filtre sur les dates.',
-      date: new Date('2026-01-10'),
-      place: 'Tunis',
-      maxParticipants: 80,
-      nbParticipants: 20,
-    },
-  ];
+  // Données dérivées : se recalculent seulement quand leurs dépendances changent
+  filteredConferences = computed(() => {
+    const search = this.searchText().trim().toLowerCase();
+    return this.conferenceService
+      .upcomingConferences()
+      .filter((c) => c.title.toLowerCase().includes(search));
+  });
 
-  // Conférences à venir + filtre de recherche sur le titre
-  get filteredConferences(): Conference[] {
-    const today = new Date();
-    const search = this.searchText.trim().toLowerCase();
-
-    return this.conferences.filter(
-      (c) => c.date >= today && c.title.toLowerCase().includes(search)
-    );
-  }
+  // On relit la conférence dans le service pour toujours afficher ses données à jour
+  selectedConference = computed(() => {
+    const id = this.selectedId();
+    return id === null ? null : (this.conferenceService.getById(id) ?? null);
+  });
 
   remainingPlaces(c: Conference): number {
-    return c.maxParticipants - c.nbParticipants;
+    return this.conferenceService.remainingPlaces(c);
+  }
+
+  isBooked(id: number): boolean {
+    return this.bookingService.isBooked(id);
   }
 
   register(c: Conference) {
-    if (this.remainingPlaces(c) > 0) {
-      c.nbParticipants++;
-    }
+    this.bookingService.register(c.id);
   }
 
   select(c: Conference) {
-    this.selectedConference = c;
+    this.selectedId.set(c.id);
   }
 
   // Appelée quand l'enfant émet l'événement (closed)
   clearSelection() {
-    this.selectedConference = null;
+    this.selectedId.set(null);
   }
 }
