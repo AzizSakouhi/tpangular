@@ -27,3 +27,7 @@
   color: #fff;
   font-weight: bold;
 }
+.navbar a.active {
+  background: #173b67;
+  color: #fff;
+}

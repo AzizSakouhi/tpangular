@@ -1,6 +1,12 @@
 <nav class="navbar">
-  @for (item of Links; track item.name) {
-    <a href="{{ item.link }}">{{ item.name }}</a>
+  @for (item of Links; track item.link) {
+    <a
+      [routerLink]="item.link"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: item.link === '/' }"
+    >
+      {{ item.name }}
+    </a>
   }
   <span class="badge">Mes réservations : {{ bookedCount() }}</span>
 </nav>

@@ -38,12 +38,15 @@
           >
             {{ isBooked(c.id) ? 'Inscrit ✓' : "S'inscrire" }}
           </button>
+
+          <a [routerLink]="['/conferences', c.id]" (click)="$event.stopPropagation()">
+            Voir la page
+          </a>
         </article>
       }
     </div>
   }
 
-  <!-- Composant imbriqué : @Input pour la sélection, @Output pour fermer et s'inscrire -->
   <app-conference-details
     [conference]="selectedConference()"
     [booked]="selectedConference() ? isBooked(selectedConference()!.id) : false"

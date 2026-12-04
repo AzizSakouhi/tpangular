@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { provideRouter } from '@angular/router';
 import { ConferenceList } from './conference-list';
 
 describe('ConferenceList', () => {
@@ -8,8 +8,9 @@ describe('ConferenceList', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ConferenceList],
-    }).compileComponents();
+  imports: [Navbar],              // ConferenceList dans conference-list.spec.ts
+  providers: [provideRouter([])],
+}).compileComponents();
 
     fixture = TestBed.createComponent(ConferenceList);
     component = fixture.componentInstance;
